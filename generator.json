@@ -1,6 +1,6 @@
 {
   "title": "Chaos Blog",
-  "base_url": "http://localhost:8000",
+  "base_url": "https://mimoja.github.io/slopblog",
   "lang": "de",
   "timezone": "Europe/Berlin",
   "feed_items": 50,

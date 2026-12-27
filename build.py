@@ -12,7 +12,7 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from datetime import date, datetime
 from email.utils import format_datetime
-from html import unescape
+from html import escape, unescape
 from itertools import groupby
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -63,8 +63,39 @@ class Post:
 
 
 
+QUOTE_TAG = re.compile(r"\[(name|time|color)=([^\[\]\n]+)\]")
+
+
+def quote_tag_rule(state, silent: bool) -> bool:
+    """Render the HackMD tags [name=Mi] and [time=...]; [color=...] is dropped."""
+    match = QUOTE_TAG.match(state.src, state.pos)
+    if not match:
+        return False
+    if not silent:
+        kind, value = match[1], escape(match[2].strip())
+        token = state.push("html_inline", "", 0)
+        token.meta = {"quote_tag": kind}
+        if kind != "color":
+            dash = "— " if kind == "name" else ""
+            token.content = f'<small>{dash}<span class="{kind}">{value}</span></small>'
+    state.pos = match.end()
+    return True
+
+
+def signature_rule(state) -> None:
+    """Put signatures on their own line."""
+    for token in state.tokens:
+        children = token.children or []
+        for previous, child in zip(children, children[1:]):
+            if previous.type == "softbreak" and "quote_tag" in child.meta:
+                previous.type = "hardbreak"
+
+
 def load_posts() -> tuple[list[Post], int]:
-    markdown = MarkdownIt()  
+    markdown = MarkdownIt()
+    markdown.inline.ruler.before("link", "quote_tag", quote_tag_rule)
+    markdown.core.ruler.after("inline", "signature", signature_rule)
+    build_script = Path(__file__).read_bytes()  # changes here invalidate the cache
     old_cache = json.loads(CACHE.read_text(encoding="utf-8")) if CACHE.exists() else {}
     cache: dict[str, str] = {}
     rendered = 0
@@ -77,7 +108,7 @@ def load_posts() -> tuple[list[Post], int]:
         if timestamp in posts:
             sys.exit(f"error: {name}: duplicate timestamp")
         source = path.read_bytes()
-        key = hashlib.md5(source).hexdigest()
+        key = hashlib.md5(build_script + source).hexdigest()
         html = old_cache.get(key)
         if html is None:
             html = markdown.render(source.decode("utf-8"))
