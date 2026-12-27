@@ -1,8 +1,8 @@
 {
   "title": "Chaos Blog",
-  "base_url": "https://mimoja.github.io/slopblog",
+  "base_url": "https://mimoja.github.io/fifisblog",
   "lang": "de",
   "timezone": "Europe/Berlin",
   "feed_items": 50,
-  "github_repo": "https://github.com/mimoja/slopblog"
+  "github_repo": "https://github.com/mimoja/fifisblog"
 }
