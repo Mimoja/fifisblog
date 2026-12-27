@@ -1,23 +1,26 @@
-{% extends "page.html" %}
-{% block content %}
-{% for day, posts in days %}
+{% extends "page.html" %} {% block content %} {% for day, posts in days %}
 <h3>{{ day.strftime("%a %b %d %Y") }}</h3>
 <ul>
-{% for post in posts %}
-<li>
-<a class="permalink" href="{{ root }}{{ post.url }}" title="{{ post.date.strftime('%H:%M') }}">[l]</a>
-{{ post.html|safe }}</li>
-{% endfor %}
+  {% for post in posts %}
+  <li>
+    <a
+      class="permalink"
+      href="{{ root }}{{ post.url }}"
+      title="{{ post.date.strftime('%H:%M') }}"
+      >[l]</a
+    >
+    {{ post.html|safe }}
+  </li>
+  {% endfor %}
 </ul>
-{% endfor %}
-{% if older or newer %}
+{% endfor %} {% if older or newer %}
 <nav>
-{% if older %}<a href="{{ root }}{{ older }}/index.html">früher</a>{% endif %}
-{% if older and newer %} | {% endif %}
-{% if newer %}<a href="{{ root }}{{ newer }}/index.html">später</a>{% endif %}
+  {% if older %}<a href="{{ root }}{{ older }}/index.html">früher</a>{% endif %}
+  {% if older and newer %} | {% endif %} {% if newer %}<a
+    href="{{ root }}{{ newer }}/index.html"
+    >später</a
+  >{% endif %}
 </nav>
-{% endif %}
-{% if month %}
+{% endif %} {% if month %}
 <a href="{{ root }}{{ month }}/index.html">Ganzer Monat</a>
-{% endif %}
-{% endblock %}
+{% endif %} {% endblock %}
