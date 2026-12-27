@@ -1,0 +1,12 @@
+{% extends "page.html" %}
+{% block content %}
+<h2>Archiv</h2>
+{% for year, months in years %}
+<h3>{{ year }}</h3>
+<ul>
+{% for month in months %}
+<li><a href="{{ month.path }}/index.html">{{ month.name }}</a> ({{ month.count }} {{ "Beitrag" if month.count == 1 else "Beiträge" }})</li>
+{% endfor %}
+</ul>
+{% endfor %}
+{% endblock %}
